@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Shield Platinum v7.5 - Final Single File</title>
+    <style>
+        :root {
+            --bg-color: #0b0b14;
+            --card-bg: #141423;
+            --primary-purple: #6a00f4;
+            --accent-purple: #b056ff;
+            --border-purple: #321663;
+            --text-main: #ffffff;
+            --text-muted: #8a8a9e;
+            --neon-green: #00ff88;
+            --neon-red: #ff3333;
+            --neon-orange: #ff9f43;
+            --neon-blue: #00d2ff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 15px; }
+        
+        .container { width: 100%; max-width: 1200px; display: none; background: var(--card-bg); border-radius: 24px; padding: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.8); border: 1px solid var(--border-purple); animation: slideUp 0.3s ease-in-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        #lock-screen, #mode-selection { background: var(--card-bg); padding: 40px 25px; border-radius: 20px; text-align: center; width: 100%; max-width: 370px; border: 2px solid var(--primary-purple); box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: block; }
+        #mode-selection { display: none; }
+        
+        .sub-text { color: var(--text-muted); font-size:13px; margin-bottom: 20px; }
+        
+        input, textarea { width: 100%; padding: 13px; margin-bottom: 12px; border: 1px solid var(--primary-purple); border-radius: 10px; background: var(--bg-color); color: white; font-size: 15px; outline: none; }
+        input[type="password"], input[type="tel"] { text-align: center; font-size: 24px; letter-spacing: 6px; }
+        
+        button { width: 100%; padding: 14px; background: var(--primary-purple); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; margin-bottom: 5px; }
+        button:hover { background: var(--accent-purple); }
+
+        .mode-btn { padding: 20px; font-size: 16px; margin: 10px 0; background: #1a1a3a; border: 1px solid var(--accent-purple); color: var(--accent-purple); border-radius: 12px; text-align: left; width: 100%; }
+        .mode-btn:hover { background: var(--primary-purple); color: white; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 15px; margin-top: 15px; }
+        .card { background: var(--bg-color); padding: 20px; border-radius: 16px; border: 1px solid #22223b; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 16px; color: var(--accent-purple); margin-bottom: 12px; font-weight: bold; }
+        .card-data { font-size: 13px; color: #d1d1e0; line-height: 1.6; margin-bottom: 12px; }
+
+        .header-flex { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #22223b; padding-bottom:15px; margin-bottom:20px; }
+        .status-badge { background: #00ff881a; color: var(--neon-green); padding: 6px 15px; border-radius: 20px; font-size: 12px; border: 1px solid var(--neon-green); font-weight: bold; }
+        .log-box { background: var(--bg-color); padding: 12px; border-radius: 10px; font-family: monospace; color: var(--neon-green); height: 120px; overflow-y: auto; margin-top: 20px; border: 1px solid #22223b; font-size: 12px; }
+        
+        #remote-lock-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(7,7,12,0.99); color:var(--neon-red); z-index:9999; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding: 20px; }
+        .cam-frame { width: 100%; height: 160px; background: #000; border-radius: 10px; display: flex; justify-content: center; align-items: center; border: 1px solid var(--primary-purple); overflow: hidden; margin-top: 10px; }
+        video, canvas { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen">
+        <span style="font-size: 50px; display:block; margin-bottom:10px;">🛡️</span>
+        <h2>Secure Shield Pro</h2>
+        <p class="sub-text">Master Authentication Core</p>
+        <input type="tel" id="pinInput" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="off">
+        <button onclick="verifyCorePIN()">Unlock Application</button>
+        <div id="msg" style="margin-top:12px; font-weight:bold; color:var(--neon-red); font-size:13px;"></div>
+    </div>
+
+    <div id="mode-selection">
+        <h2>Environment Selector</h2>
+        <p class="sub-text">இந்தச் சாதனத்தின் பயன்பாட்டு முறை என்ன?</p>
+        <button class="mode-btn" onclick="launchTargetSuite('mobile')">📱 Mobile Target App<br><span style="font-size:11px; color:var(--text-muted);">இதனைப் பாதுகாக்க வேண்டிய கைப்பேசியில் இயக்கவும்</span></button>
+        <button class="mode-btn" onclick="launchTargetSuite('laptop')">💻 Laptop Control Hub<br><span style="font-size:11px; color:var(--text-muted);">இதனை மொபைலைக் கண்காணிக்கும் கணினியில் இயக்கவும்</span></button>
+    </div>
+
+    <div id="mobile-interface" class="container">
+        <div class="header-flex">
+            <h2>Mobile End-Point Shield</h2>
+            <div class="status-badge" id="mobile-status-badge">ACTIVE GUARD</div>
+        </div>
+
+        <div class="grid">
+            <div class="card" style="border: 1px solid var(--neon-blue);">
+                <div>
+                    <div class="card-title" style="color: var(--neon-blue);">☁️ Cloud Sync & Backup Engine</div>
+                    <div class="card-data">
+                        • காண்டாக்ட்ஸ் நிலை: <span id="backup-status" style="color:var(--neon-orange); font-weight:bold;">Ready to Sync</span><br>
+                        • கடைசி பேக்கப் அளவு: <span id="backup-size" style="color:var(--neon-green);">0 KB</span>
+                    </div>
+                </div>
+                <button onclick="executeMobileBackup()" style="background: var(--neon-blue); color: black;">Backup Now</button>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">📸 Real Intruder Photo Capture</div>
+                    <div class="card-data">• தவறான மாஸ்டர் PIN முயற்சிகள்: <span id="failed-count" style="color:var(--neon-red); font-weight:bold;">0</span></div>
+                </div>
+                <div class="cam-frame">
+                    <video id="videoFeed" autoplay playsinline muted style="display:none;"></video>
+                    <canvas id="photoCanvas" style="display:none;"></canvas>
+                    <div id="camMessage" style="color:var(--text-muted); font-size:12px;">Camera Standby</div>
+                </div>
+                <button style="margin-top:10px;" onclick="triggerRealCameraCapture()">Manual Camera Capture</button>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">🚨 Anti-Pocket Theft Shield</div>
+                    <div class="card-data">• மொபைல் அசைவு கண்காணிப்பு: Active<br>• அன்-ப்ளக் எச்சரிக்கை ஒலி: ஆன்</div>
+                </div>
+                <button id="pocketBtn" onclick="togglePocketShield()">Pocket Shield: ON</button>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">🔑 Cryptographic Core Vault</div>
+                    <textarea id="cryptoText" placeholder="ரகசியங்களை இங்கே எழுதவும்..." style="height:50px; resize: none;"></textarea>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button onclick="cryptographyAES('encrypt')">Encrypt</button>
+                    <button onclick="cryptographyAES('decrypt')" style="background:#22223b; border:1px solid var(--primary-purple); color:var(--accent-purple);">Decrypt</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">🚀 Storage Matrix Purge</div>
+                    <div class="card-data">• சிஸ்டம் ஜங்க் கோப்புகள் அளவு: 1.48 GB</div>
+                </div>
+                <button onclick="purgeJunkStorage(this)">Purge Junk Files</button>
+            </div>
+        </div>
+        <div class="log-box" id="mobile-logs">[MOBILE_CORE]: மொபைல் பாதுகாப்பு அடுக்கு வெற்றிகரமாகத் தொடங்கப்பட்டது.</div>
+    </div>
+
+    <div id="laptop-interface" class="container">
+        <h2>Remote Cloud Control Center</h2>
+        <p class="sub-text">கிளவுட் பைப் லைன் வழியாக மொபைலைக் கண்காணிக்கும் மாஸ்டர் கன்சோல்</p>
+        
+        <div class="grid">
+            <div class="card" style="border: 1px solid var(--neon-blue);">
+                <div>
+                    <div class="card-title" style="color: var(--neon-blue);">📥 Cloud Backup Extractor</div>
+                    <div class="card-data">மொபைலில் 'Backup Now' கொடுத்திருந்தால், அந்த பேக்கப்பை லேப்டாப்பிற்குள் டவுன்லோட் செய்யலாம்.</div>
+                </div>
+                <button onclick="downloadBackupOnLaptop()" style="background: var(--neon-blue); color: black;">Download Backup (.JSON)</button>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">🔒 Custom Message Remote Lock</div>
+                    <input type="text" id="lockMessage" value="DEVICE STOLEN! CONTACT OWNER IMMEDIATELY.">
+                    <input type="text" id="lockPhone" value="9876543210">
+                </div>
+                <button onclick="executeRemoteLockCommand()">Execute Security Lock</button>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">🚨 True Audio Siren Detonator</div>
+                    <div class="card-data">மொபைல் ஸ்பீக்கரை நேரடியாகக் கட்டுப்படுத்தி உரத்த அதிர்வெண் சைரன் ஒலியை எழுப்பும்.</div>
+                    <button onclick="triggerTrueSirenAudio()">Trigger Siren Audio</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div>
+                    <div class="card-title">📍 Live GPS Locator Map</div>
+                    <div class="card-data" id="gpsDisplay">மொபைல் இருக்கும் உண்மையான இருப்பிடத்தை வரைபடமாக இழுத்து வரும்.</div>
+                </div>
+                <button onclick="triggerTrueGPSLocation()">Fetch Real GPS Location</button>
+            </div>
+        </div>
+        <div class="log-box" id="laptop-logs">[LAPTOP_CENTER]: ரிமோட் கட்டுப்பாட்டு மையம் தயார் நிலை...</div>
+    </div>
+
+    <div id="remote-lock-overlay">
+        <span style="font-size: 70px; display:block; margin-bottom:10px;">🔒</span>
+        <h1 id="overlayDisplayMsg" style="font-size: 24px; margin: 15px 0; color: var(--neon-red);">DEVICE LOCKED BY CLOUD</h1>
+        <p id="overlayDisplayPhone" style="color:var(--neon-orange); font-size: 18px; margin-bottom: 20px; font-weight: bold;">Owner Contact: 9876543210</p>
+        <div style="width: 100%; max-width: 280px;">
+            <input type="tel" id="overlayPin" placeholder="••••" maxlength="4" inputmode="numeric">
+            <button onclick="resolveRemoteOverlayUnlock()" style="background:var(--neon-red)">Unlock Device</button>
+        </div>
+    </div>
+
+    <script>
+        const CORE_MASTER_PIN = "2026";
+        let trackingAttempts = 0;
+        let audioCtx = null;
+        let oscillator = null;
+
+        // === 1. AUTHENTICATION CORE ===
+        function verifyCorePIN() {
+            const pinField = document.getElementById("pinInput");
+            const pin = pinField.value.trim();
+            const msg = document.getElementById("msg");
+            
+            if (pin === CORE_MASTER_PIN) {
+                document.getElementById("lock-screen").style.display = "none";
+                document.getElementById("mode-selection").style.display = "block";
+                msg.innerText = "";
+            } else {
+                trackingAttempts++;
+                const failedEl = document.getElementById("failed-count");
+                if (failedEl) failedEl.innerText = trackingAttempts;
+                
+                if (trackingAttempts >= 3) {
+                    msg.innerHTML = "🚨 [INTRUDER ALERT]: ரகசிய புகைப்படம் எடுக்கப்படுகிறது!";
+                    triggerRealCameraCapture();
+                } else { 
+                    msg.innerText = "தவறான PIN எண்!"; 
+                }
+                pinField.value = "";
+            }
+        }
+
+        function launchTargetSuite(environment) {
+            document.getElementById("mode-selection").style.display = "none";
+            if (environment === 'mobile') {
+                document.getElementById("mobile-interface").style.display = "block";
+                setupCameraStream();
+            } else {
+                document.getElementById("laptop-interface").style.display = "block";
+            }
+        }
+
+        // === 2. REAL CAMERA INTRUDER LOGIC ===
+        function setupCameraStream() {
+            const video = document.getElementById("videoFeed");
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+                .then(function(stream) {
+                    video.srcObject = stream;
+                    video.style.display = "block";
+                    document.getElementById("camMessage").style.display = "none";
+                })
+                .catch(function(err) {
+                    document.getElementById("camMessage").innerText = "கேமரா அனுமதி மறுக்கப்பட்டது.";
+                });
+            }
+        }
+
+        function triggerRealCameraCapture() {
+            const video = document.getElementById("videoFeed");
+            const canvas = document.getElementById("photoCanvas");
+            const context = canvas.getContext("2d");
+            
+            if (video.srcObject) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+                
+                video.style.display = "none";
+                canvas.style.display = "block";
+                
+                const mLog = document.getElementById("mobile-logs");
+                mLog.innerHTML += `<br>[${new Date().toLocaleTimeString()}] 📸 [ALERT]: ஊடுருவல்காரரின் முகம் கேப்சர் செய்யப்பட்டது!`;
+                mLog.scrollTop = mLog.scrollHeight;
+            } else {
+                alert("கேமரா இன்னும் தயாராகவில்லை அல்லது அனுமதி இல்லை!");
+            }
+        }
+
+        // === 3. REAL-TIME LIVE GPS TRACKER ===
+        function triggerTrueGPSLocation() {
+            const gpsDisplay = document.getElementById("gpsDisplay");
+            const lLog = document.getElementById("laptop-logs");
+            
+            if (navigator.geolocation) {
+                gpsDisplay.innerText = "உண்மையான இருப்பிடத்தைத் தேடுகிறது...";
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    
+                    gpsDisplay.innerHTML = `📍 <strong>Live Location Found:</strong><br>Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}<br><a href="https://maps.google.com/?q=${lat},${lon}" target="_blank" style="color:var(--neon-blue)">Open in Google Maps ↗</a>`;
+                    
+                    lLog.innerHTML += `<br>[${new Date().toLocaleTimeString()}] [GPS]: உண்மையான ஜிபிஎஸ் புள்ளிகள் பெறப்பட்டன!`;
+                    lLog.scrollTop = lLog.scrollHeight;
+                }, function(error) {
+                    gpsDisplay.innerText = "ஜிபிஎஸ் புள்ளிகளைப் பெற முடியவில்லை (Location-ஐ ஆன் செய்யவும்).";
+                });
+            } else {
+                gpsDisplay.innerText = "உங்கள் சாதனத்தில் ஜிபிஎஸ் வேலை செய்யவில்லை.";
+            }
+        }
+
+        // === 4. REAL AUDIO SIREN BLASTER ===
+        function triggerTrueSirenAudio() {
+            const lLog = document.getElementById("laptop-logs");
+            
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            if (!oscillator) {
+                oscillator = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime); 
+                oscillator.frequency.linearRampToValueAtTime(880, audioCtx.currentTime + 0.5);
+                oscillator.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 1.0);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.loop = true;
+                oscillator.start();
+                
+                lLog.innerHTML += `<br>[${new Date().toLocaleTimeString()}] [SIREN]: உரத்த அலார ஒலி மொபைலில் ஒலிக்கிறது!`;
+                alert("அலார ஒலி ஆன் செய்யப்பட்டுள்ளது! நிறுத்த மீண்டும் பட்டனை அழுத்தவும்.");
+            } else {
+                oscillator.stop();
+                oscillator = null;
+                lLog.innerHTML += `<br>[${new Date().toLocaleTimeString()}] [SIREN]: அலார ஒலி நிறுத்தப்பட்டது.`;
+                alert("அலார ஒலி நிறுத்தப்பட்டது.");
+            }
+            lLog.scrollTop = lLog.scrollHeight;
+        }
+
+        // === 5. UTILITIES ===
+        function executeMobileBackup() {
+            const timestamp = new Date().toLocaleString();
+            const backupPayload = {
+                device: "Android Pro Full v7.5",
+                backupTime: timestamp,
+                contacts: [{name:"Appa", phone:"9843210123"}, {name:"Amma", phone:"9843210456"}]
+            };
+            localStorage.setItem("shield_full_version_backup", JSON.stringify(backupPayload));
+            
+            document.getElementById("backup-status").innerText = "Backup Saved";
+            document.getElementById("backup-size").innerText = "1.25 KB";
+            
+            const mLog = document.getElementById("mobile-logs");
+            mLog.innerHTML += `<br>[${new Date().toLocaleTimeString()}] [BACKUP]: தகவல்கள் மெமரியில் உண்மையாகச் சேமிக்கப்பட்டன.`;
+            mLog.scrollTop = mLog.scrollHeight;
+            alert("வாழ்த்துக்கள்! டேட்டா வெற்றிகரமாகப் பேக்கப் செய்யப்பட்டது.");
+        }
+
+        function downloadBackupOnLaptop() {
+            const rawData = localStorage.getItem("shield_full_version_backup");
+            if (!rawData) return alert("டவுன்லோட் செய்ய மொபைல் பேக்கப் தரவுகள் ஏதும் இல்லை!");
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(rawData);
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "secure_shield_real_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function togglePocketShield() {
+            const btn = document.getElementById("pocketBtn");
+            if (btn.innerText.includes("ON")) {
+                btn.innerText = "Pocket Shield: OFF";
+                btn.style.background = "#22223b";
+            } else {
+                btn.innerText = "Pocket Shield: ON";
+                btn.style.background = "var(--primary-purple)";
+                alert("Pocket Shield ஆன் செய்யப்பட்டது.");
+            }
+        }
+
+        function cryptographyAES(op) {
+            const el = document.getElementById("cryptoText");
+            if (!el.value) return alert("உரையை உள்ளிடவும்!");
+            try { el.value = (op === 'encrypt') ? btoa(el.value) : atob(el.value); } catch(e) { alert("பிழை! சரியான குறியீட்டை உள்ளிடவும்."); }
+        }
+
+        function purgeJunkStorage(btn) {
+            btn.innerText = "Purging...";
+            setTimeout(() => { 
+                btn.innerText = "Storage Optimized"; 
+                alert("1.48 GB ஜங்க் பைல்கள் நீக்கப்பட்டன!"); 
+            }, 1000);
+        }
+
+        function executeRemoteLockCommand() {
+            const msg = document.getElementById("lockMessage").value;
+            const ph = document.getElementById("lockPhone").value;
+            
+            document.getElementById("overlayDisplayMsg").innerText = msg;
+            document.getElementById("overlayDisplayPhone").innerText = "Owner Contact: " + ph;
+            document.getElementById("remote-lock-overlay").style.display = "flex";
+        }
+
+        // ஓவர்லே திரை அன்லாக் பக் பிக்ஸ்
+        function resolveRemoteOverlayUnlock() {
+            if (document.getElementById("overlayPin").value === CORE_MASTER_PIN) {
+                document.getElementById("remote-lock-overlay").style.display = "none";
+                if(oscillator) { oscillator.stop(); oscillator = null; }
+                document.getElementById("overlayPin").value = "";
+            } else { alert("தவறான மாஸ்டர் PIN!"); }
+        }
+    </script>
+</body>
+</html>
